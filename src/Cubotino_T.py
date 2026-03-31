@@ -279,7 +279,8 @@ def press_to_start():
                 disp.show_on_display(txt1, txt2, fs2=fs_text2)    # request user to touch the button to start a cycle
                 ref_time = time.time()         # current time is assigned to ref_time variable
                 cubotino_logo = False          # cubotino logo boolean is set False
-            time.sleep(0.05)                   # little sleep time 
+        
+        time.sleep(0.05)                       # sleep to prevent CPU saturation during idle wait
             
         if GPIO.input(touch_btn):              # case touch_button is 'pressed'
             servo.cam_led_On(cam_led_bright)   # led on top_cover is switched on as button feedback
@@ -313,6 +314,7 @@ def solve_or_scramble():
     pulse_count = 0                           # pulses counter is initially set to zero
     
     while robot_idle:                         # boolean robot_idle is used to sustain this loop
+        time.sleep(0.02)                      # sleep to prevent CPU saturation during button polling
         new_state = GPIO.input(touch_btn)     # touch button status is assigned (it's ON when pressed)
         
         if not led and time.time()-last_time > 0.2: # case led variable is set False and 0.2s elapsed from 1st button pressing
@@ -3619,11 +3621,11 @@ def cpu_temp(side, delay=5):
     This gives an idea about the temperature into the robot case."""
     
     try:
-        tFile = open('/sys/class/thermal/thermal_zone0/temp')      # file with the cpu temp, in mDegCelsius (text format)
-        cpu_temp = round(float(tFile.read()) /1000, 1)             # tempertaure is converted to (float) degCelsius
+        with open('/sys/class/thermal/thermal_zone0/temp') as tFile:  # file with the cpu temp, in mDegCelsius (text format)
+            cpu_temp = round(float(tFile.read()) /1000, 1)           # tempertaure is converted to (float) degCelsius
 
     except:            # case of errors
-        tFile.close()  # file is closed
+        pass           # no actions
     
     if side!=0:                                                    # case the cube side is not zero
         if not fahrenheit:                                         # case farenheiy is set False
@@ -3926,11 +3928,13 @@ def stop_or_quit():
 
     if GPIO.input(touch_btn):                # case touch_btn is still 'pressed' once the cube_AF function returns           
         while GPIO.input(touch_btn):                      # while touch_btn is 'pressed'
+            time.sleep(0.05)                              # sleep to prevent CPU saturation during button polling
             if not warning:                               # case warning is False
                 if time.time() - ref_time >= warn_time:   # case time elapsed is >= warn time reference
                     warning = True                        # warning is set True
 
             while warning:                                # case warning is True
+                time.sleep(0.05)                          # sleep to prevent CPU saturation during button polling
                 disp.set_backlight(1)                     # display backlight is turned on, in case it wasn't
                 disp.show_on_display('SURE TO', 'QUIT ?') # feedback is printed to display
                 if not GPIO.input(touch_btn):             # case the touch_btn is 'released'

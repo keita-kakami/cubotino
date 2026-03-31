@@ -113,8 +113,8 @@ class Camera:
     
     
     def get_frame(self):
-        for i in range(3):
-            frame = self.cam.capture_array()
+        self.cam.capture_array()              # discard 1 frame for freshness
+        frame = self.cam.capture_array()      # capture the actual frame to use
         return frame
     
     
